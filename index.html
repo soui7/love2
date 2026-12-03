@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>＝LOVE イントロクイズ | MV再生つき</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-decoration" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">＝LOVE</span>
+        <h1>イコラブ イントロクイズ</h1>
+      </div>
+      <div class="top-actions">
+        <button id="open-custom-btn" class="btn btn-ghost btn-sm" type="button">曲リスト・追加</button>
+        <button id="open-adinfo-btn" class="btn btn-ghost btn-sm" type="button">広告なしについて</button>
+      </div>
+    </header>
+
+    <!-- Start / Settings Screen -->
+    <main id="screen-start" class="card screen active">
+      <div class="hero">
+        <div class="hero-pill">Music Video 連動</div>
+        <h2>イントロを聴いて曲名を当てよう！</h2>
+        <p class="hero-sub">
+          クイズ中は映像を隠してイントロだけを再生。<br />
+          回答すると、そのまま公式MVが流れます。
+        </p>
+      </div>
+
+      <div class="settings-grid">
+        <div class="setting-box">
+          <label class="setting-label">ゲームモード</label>
+          <div class="segmented" id="opt-mode">
+            <button type="button" class="seg-btn active" data-value="normal">通常モード</button>
+            <button type="button" class="seg-btn" data-value="sudden">サドンデス</button>
+          </div>
+        </div>
+
+        <div class="setting-box" id="setting-count-box">
+          <label class="setting-label">出題数</label>
+          <div class="segmented" id="opt-count">
+            <button type="button" class="seg-btn" data-value="5">5問</button>
+            <button type="button" class="seg-btn active" data-value="10">10問</button>
+            <button type="button" class="seg-btn" data-value="all">全曲</button>
+          </div>
+        </div>
+
+        <div class="setting-box">
+          <label class="setting-label">イントロの長さ</label>
+          <div class="segmented" id="opt-duration">
+            <button type="button" class="seg-btn" data-value="3">3秒</button>
+            <button type="button" class="seg-btn active" data-value="5">5秒</button>
+            <button type="button" class="seg-btn" data-value="10">10秒</button>
+            <button type="button" class="seg-btn" data-value="15">15秒</button>
+          </div>
+        </div>
+
+        <div class="setting-box">
+          <label class="setting-label">イントロの再生位置</label>
+          <div class="segmented" id="opt-start-mode">
+            <button type="button" class="seg-btn active" data-value="random">途中から（ランダム）</button>
+            <button type="button" class="seg-btn" data-value="beginning">頭から（0秒）</button>
+          </div>
+        </div>
+
+        <div class="setting-box">
+          <label class="setting-label">回答後のMV再生</label>
+          <div class="segmented" id="opt-mv-mode">
+            <button type="button" class="seg-btn active" data-value="continue">続きから再生</button>
+            <button type="button" class="seg-btn" data-value="restart">最初から再生</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="start-footer">
+        <div class="song-count-note">
+          収録曲: <strong id="total-songs-count">21</strong>曲（1st〜21stシングル + カスタム追加対応）
+        </div>
+        <button id="start-quiz-btn" class="btn btn-primary btn-lg" type="button">
+          クイズをスタート
+        </button>
+      </div>
+    </main>
+
+    <!-- Quiz Screen -->
+    <main id="screen-quiz" class="card screen">
+      <div class="quiz-header">
+        <div class="progress-wrap">
+          <span class="q-badge" id="q-progress">Q1 / 10</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="q-progress-bar"></div>
+          </div>
+        </div>
+        <div class="score-pill">
+          スコア: <strong id="q-score">0</strong>
+        </div>
+      </div>
+
+      <!-- Player Stage: hidden during intro, revealed after answering -->
+      <div class="stage-container" id="stage-container">
+        <!-- YouTube / Local Video wrapper -->
+        <div class="video-frame-wrap">
+          <div id="yt-player"></div>
+          <video id="local-video" class="local-video hidden" controls playsinline></video>
+        </div>
+
+        <!-- Cover Overlay shown during intro guessing phase -->
+        <div class="intro-veil" id="intro-veil">
+          <div class="vinyl-disc" id="vinyl-disc">
+            <div class="vinyl-center">＝LOVE</div>
+          </div>
+          <div class="equalizer" id="equalizer" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <p class="veil-status" id="veil-status">イントロ再生の準備中...</p>
+          <div class="intro-controls">
+            <button id="replay-intro-btn" class="btn btn-secondary btn-sm" type="button">
+              もう一度イントロを聴く
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Choices -->
+      <div class="choices-grid" id="choices-grid"></div>
+
+      <!-- Answer / MV Reveal Bar -->
+      <div class="answer-panel hidden" id="answer-panel">
+        <div class="answer-result" id="answer-result"></div>
+        <div class="answer-song-meta">
+          <h3 id="answer-title"></h3>
+          <p id="answer-meta"></p>
+        </div>
+        <div class="answer-actions">
+          <button id="mv-restart-btn" class="btn btn-ghost btn-sm" type="button">MVを最初から</button>
+          <button id="next-question-btn" class="btn btn-primary" type="button">次の問題へ →</button>
+        </div>
+      </div>
+
+      <div class="quiz-bottom-bar" id="quiz-bottom-bar">
+        <button id="give-up-btn" class="btn btn-ghost btn-sm" type="button">わからない（答えとMVを見る）</button>
+        <button id="quit-quiz-btn" class="btn btn-ghost btn-sm" type="button">トップに戻る</button>
+      </div>
+    </main>
+
+    <!-- Result Screen -->
+    <main id="screen-result" class="card screen">
+      <div class="result-hero">
+        <div class="result-badge" id="result-badge">RESULT</div>
+        <h2 id="result-headline">結果発表！</h2>
+        <div class="result-score-big" id="result-score-big">
+          <span id="result-correct">0</span> / <span id="result-total">10</span> 問正解
+        </div>
+        <p id="result-comment" class="result-comment"></p>
+      </div>
+
+      <div class="history-list" id="history-list"></div>
+
+      <div class="result-actions">
+        <button id="retry-btn" class="btn btn-primary btn-lg" type="button">もう一回あそぶ</button>
+        <button id="back-home-btn" class="btn btn-ghost" type="button">設定に戻る</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Ad-Free / Account Info Modal -->
+  <div id="modal-adinfo" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="adinfo-title">
+    <div class="modal-backdrop" data-close="modal-adinfo"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="adinfo-title">広告なしで楽しむ方法について</h3>
+        <button class="modal-close" type="button" data-close="modal-adinfo" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          このアプリはYouTube公式の埋め込みプレイヤー（IFrame API）を使ってMVを再生しています。
+        </p>
+        <div class="info-callout">
+          <strong>YouTube Premiumをご利用の場合：</strong><br />
+          お使いのブラウザ（ChromeやEdgeなど）で<strong>ご自身のYouTubeアカウントにログインした状態</strong>でこのページを開くと、YouTube側の仕様により広告なしで再生されます。<br />
+          ※安全のため、このアプリにYouTubeのログイン情報やパスワードを入力する必要はありません。
+        </div>
+        <p class="small-note">
+          また、「曲リスト・追加」からお手持ちの音声・動画ファイル（MP3/MP4）をローカル追加することもできます（完全オフライン・広告ゼロ）。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Songs / Song List Modal -->
+  <div id="modal-custom" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="custom-title">
+    <div class="modal-backdrop" data-close="modal-custom"></div>
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="custom-title">収録曲リスト & 曲の追加</h3>
+        <button class="modal-close" type="button" data-close="modal-custom" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="custom-add-box">
+          <h4>YouTubeの曲を追加する</h4>
+          <div class="form-row">
+            <input id="custom-title-input" type="text" placeholder="曲名（例: 劇薬中毒 / ＝LOVE）" />
+            <input id="custom-url-input" type="text" placeholder="YouTube URL または 動画ID" />
+            <button id="add-yt-song-btn" class="btn btn-primary btn-sm" type="button">追加</button>
+          </div>
+          <h4 style="margin-top: 14px;">ローカルファイル（MP3 / MP4）を追加する（完全広告なし）</h4>
+          <div class="form-row">
+            <input id="local-file-input" type="file" accept="audio/*,video/*" multiple />
+          </div>
+          <p id="custom-msg" class="custom-msg"></p>
+        </div>
+
+        <div class="song-list-wrap">
+          <h4>現在の収録曲（<span id="modal-song-count">0</span>曲）</h4>
+          <ul id="song-list-ul" class="song-list-ul"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="songs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
